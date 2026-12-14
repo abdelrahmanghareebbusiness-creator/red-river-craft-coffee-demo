@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Red River Craft Coffee | East 6th Austin, TX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+  <style>
+    :root {
+      --color-primary: #C85A32;
+      --color-primary-rgb: 200, 90, 50;
+      --color-accent: #E69C24;
+      --color-accent-rgb: 230, 156, 36;
+      --color-bg: #0F0D0C;
+      --color-surface: #181412;
+      --color-surface-elevated: #241D1A;
+      --color-border: rgba(255, 255, 255, 0.08);
+      --color-text: #F5EFEB;
+      --color-text-muted: #9E9189;
+      --radius-bento: 24px;
+      --spring-ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Accent Theme Overrides */
+    [data-theme="copper"] {
+      --color-primary: #C85A32;
+      --color-primary-rgb: 200, 90, 50;
+      --color-accent: #E69C24;
+      --color-accent-rgb: 230, 156, 36;
+    }
+    [data-theme="creek"] {
+      --color-primary: #388277;
+      --color-primary-rgb: 56, 130, 119;
+      --color-accent: #86C5A9;
+      --color-accent-rgb: 134, 197, 169;
+    }
+    [data-theme="roast"] {
+      --color-primary: #D47A41;
+      --color-primary-rgb: 212, 122, 65;
+      --color-accent: #E5B25D;
+      --color-accent-rgb: 229, 178, 93;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--color-bg);
+      color: var(--color-text);
+      overflow-x: hidden;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      selection-background-color: var(--color-primary);
+    }
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    /* Scroll progress ribbon */
+    #scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
+      z-index: 1000;
+      transition: width 0.1s ease-out;
+    }
+
+    /* Spotlight cursor glow inside cards */
+    .bento-card {
+      position: relative;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-bento);
+      padding: 2rem;
+      overflow: hidden;
+      transition: transform 0.4s var(--spring-ease), border-color 0.3s ease, box-shadow 0.4s var(--spring-ease);
+      backdrop-filter: blur(12px);
+      will-change: transform;
+    }
+    .bento-card:hover {
+      transform: translateY(-5px) scale(1.008);
+      border-color: rgba(var(--color-primary-rgb), 0.4);
+      box-shadow: 0 20px 40px -15px rgba(0,0,0,0.7), 0 0 25px -5px rgba(var(--color-primary-rgb), 0.2);
+    }
+    .bento-card .spotlight-overlay {
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      background: radial-gradient(600px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(var(--color-primary-rgb), 0.12), transparent 40%);
+    }
+    .bento-card:hover .spotlight-overlay {
+      opacity: 1;
+    }
+
+    /* Grid setup */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 1.5rem;
+    }
+
+    .col-span-12 { grid-column: span 12; }
+    .col-span-8 { grid-column: span 8; }
+    .col-span-7 { grid-column: span 7; }
+    .col-span-6 { grid-column: span 6; }
+    .col-span-5 { grid-column: span 5; }
+    .col-span-4 { grid-column: span 4; }
+
+    @media (max-width: 992px) {
+      .col-span-8, .col-span-7, .col-span-6, .col-span-5, .col-span-4 { grid-column: span 12; }
+    }
+
+    /* Badge */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      background: rgba(var(--color-primary-rgb), 0.12);
+      border: 1px solid rgba(var(--color-primary-rgb), 0.3);
+      color: var(--color-primary);
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    /* Primary Button */
+    .btn-brand {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: var(--color-primary);
+      color: #FFF;
+      padding: 0.9rem 1.8rem;
+      border-radius: 9999px;
+      font-weight: 600;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s var(--spring-ease);
+    }
+    .btn-brand:hover {
+      background: var(--color-accent);
+      color: #0F0D0C;
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px -5px rgba(var(--color-primary-rgb), 0.4);
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: transparent;
+      color: var(--color-text);
+      padding: 0.85rem 1.6rem;
+      border-radius: 9999px;
+      font-weight: 500;
+      text-decoration: none;
+      border: 1px solid var(--color-border);
+      transition: all 0.25s ease;
+    }
+    .btn-ghost:hover {
+      border-color: var(--color-text);
+      background: rgba(255,255,255,0.05);
+    }
+
+    /* Interactive bean selector pills */
+    .pill-tab {
+      padding: 8px 18px;
+      border-radius: 100px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--color-border);
+      color: var(--color-text-muted);
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+    .pill-tab.active, .pill-tab:hover {
+      background: var(--color-primary);
+      color: #FFF;
+      border-color: var(--color-primary);
+    }
+
+    /* Range slider custom styling */
+    input[type=range] {
+      -webkit-appearance: none;
+      width: 100%;
+      background: rgba(255,255,255,0.1);
+      height: 6px;
+      border-radius: 4px;
+      outline: none;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      height: 20px;
+      width: 20px;
+      border-radius: 50%;
+      background: var(--color-primary);
+      cursor: pointer;
+      border: 2px solid #FFF;
+      box-shadow: 0 0 10px rgba(0,0,0,0.5);
+    }
+
+    /* Pulsing status dot */
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      background: #10B981;
+      border-radius: 50%;
+      display: inline-block;
+      position: relative;
+    }
+    .pulse-dot::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 2px solid #10B981;
+      animation: pulse 2s infinite;
+      opacity: 0.6;
+    }
+    @keyframes pulse {
+      0% { transform: scale(0.9); opacity: 0.8; }
+      70% { transform: scale(2.2); opacity: 0; }
+      100% { transform: scale(2.2); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div id="scroll-progress"></div>
+
+  <!-- Navigation -->
+  <header style="position: fixed; top: 0; left: 0; right: 0; z-index: 90; backdrop-filter: blur(20px); background: rgba(15,13,12,0.85); border-bottom: 1px solid var(--color-border);">
+    <div style="max-width: 1280px; margin: 0 auto; padding: 1rem 1.5rem; display: flex; align-items: center; justify-content: space-between;">
+      <!-- Logo -->
+      <a href="#" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit;">
+        <div style="width: 38px; height: 38px;">
+          <svg viewBox="0 0 100 100" fill="none" style="width: 100%; height: 100%;">
+            <path d="M22 68C18 52 30 32 48 24C66 16 78 28 78 44C78 62 62 76 42 76C32 76 25 72 22 68Z" stroke="var(--color-primary)" stroke-width="4" stroke-linecap="round"/>
+            <path d="M30 62C38 65 52 64 60 56C68 48 66 38 58 34" stroke="var(--color-accent)" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 4"/>
+            <circle cx="48" cy="48" r="4" fill="var(--color-primary)"/>
+          </svg>
+        </div>
+        <div>
+          <span class="font-display" style="font-weight: 700; font-size: 1.15rem; letter-spacing: -0.02em; display: block; line-height: 1.1;">RED RIVER</span>
+          <span style="font-size: 0.68rem; letter-spacing: 0.15em; color: var(--color-primary); font-weight: 700; text-transform: uppercase;">CRAFT COFFEE &bull; ATX</span>
+        </div>
+      </a>
+
+      <!-- Nav Links -->
+      <nav style="display: flex; align-items: center; gap: 1.5rem;" class="hide-mobile">
+        <a href="#roasts" style="color: var(--color-text-muted); text-decoration: none; font-size: 0.9rem; font-weight: 500; transition: color 0.2s;">Micro-Roasts</a>
+        <a href="#cafe-bento" style="color: var(--color-text-muted); text-decoration: none; font-size: 0.9rem; font-weight: 500; transition: color 0.2s;">Bento Experience</a>
+        <a href="#estimator" style="color: var(--color-text-muted); text-decoration: none; font-size: 0.9rem; font-weight: 500; transition: color 0.2s;">Subscription Lab</a>
+        <a href="#location" style="color: var(--color-text-muted); text-decoration: none; font-size: 0.9rem; font-weight: 500; transition: color 0.2s;">East 6th Bar</a>
+      </nav>
+
+      <!-- Theme Picker & Action -->
+      <div style="display: flex; align-items: center; gap: 1rem;">
+        <!-- Accent Palette Switcher -->
+        <div style="display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.05); padding: 4px 8px; border-radius: 9999px; border: 1px solid var(--color-border);">
+          <button onclick="setPalette('copper')" title="Copper Sunset" style="width: 14px; height: 14px; border-radius: 50%; background: #C85A32; border: none; cursor: pointer;"></button>
+          <button onclick="setPalette('creek')" title="Barton Creek Green" style="width: 14px; height: 14px; border-radius: 50%; background: #388277; border: none; cursor: pointer;"></button>
+          <button onclick="setPalette('roast')" title="Honey Amber Roast" style="width: 14px; height: 14px; border-radius: 50%; background: #D47A41; border: none; cursor: pointer;"></button>
+        </div>
+
+        <a href="tel:+15125550194" class="btn-brand" style="padding: 0.6rem 1.2rem; font-size: 0.85rem;">
+          <i data-lucide="coffee" style="width: 16px; height: 16px;"></i>
+          <span>Order for East 6th Pickup</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main style="padding-top: 5rem;">
+    <!-- HERO SECTION -->
+    <section style="padding: 5rem 1.5rem 3rem; max-width: 1280px; margin: 0 auto;">
+      <div style="display: flex; flex-direction: column; align-items: flex-start; max-width: 820px;">
+        <div class="badge" style="margin-bottom: 1.5rem;">
+          <span class="pulse-dot"></span>
+          <span>Espresso Machine dialed in &bull; Serving till 21:00</span>
+        </div>
+        <h1 class="font-display" style="font-size: clamp(2.5rem, 5.5vw, 4.4rem); line-height: 1.05; letter-spacing: -0.03em; margin-bottom: 1.5rem;">
+          Small-Batch Roasting.<br>
+          <span style="background: linear-gradient(90deg, var(--color-primary), var(--color-accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">East Austin Soul.</span>
+        </h1>
+        <p style="font-size: 1.2rem; color: var(--color-text-muted); max-width: 650px; margin-bottom: 2.2rem; font-weight: 300;">
+          Direct-trade Ethiopian heirlooms and Central American micro-lots, roasted on East 6th Street. We balance wild floral acidity with deep caramel sweetness.
+        </p>
+        <div style="display: flex; flex-wrap: wrap; gap: 1rem;">
+          <a href="#estimator" class="btn-brand">
+            <i data-lucide="sparkles" style="width: 18px; height: 18px;"></i>
+            <span>Build Bean Ration</span>
+          </a>
+          <a href="https://maps.google.com/?q=East+6th+St+Austin+TX" target="_blank" class="btn-ghost">
+            <i data-lucide="map-pin" style="width: 18px; height: 18px;"></i>
+            <span>East 6th Bar &amp; Patio</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- KINETIC BENTO GRID SECTION -->
+    <section id="cafe-bento" style="padding: 3rem 1.5rem 5rem; max-width: 1280px; margin: 0 auto;">
+      <div style="margin-bottom: 2.5rem; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <span style="font-size: 0.8rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--color-primary); font-weight: 700;">Kinetic Bento Experience</span>
+          <h2 class="font-display" style="font-size: 2.2rem; letter-spacing: -0.02em; margin-top: 0.3rem;">Crafted for Coffee Purists &amp; Daily Rituals</h2>
+        </div>
+        <p style="color: var(--color-text-muted); font-size: 0.95rem; max-width: 380px;">
+          Move your cursor over each tile to experience our live roast metrics and community counter.
+        </p>
+      </div>
+
+      <div class="bento-grid">
+        <!-- Card 1: Featured Pour-Over Bar (Col-Span 7) -->
+        <div class="bento-card col-span-7" data-tilt>
+          <div class="spotlight-overlay"></div>
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2rem;">
+            <div style="background: rgba(var(--color-primary-rgb), 0.15); width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center;">
+              <i data-lucide="flame" style="color: var(--color-primary); width: 24px; height: 24px;"></i>
+            </div>
+            <span style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--color-accent); font-weight: 700; border: 1px solid rgba(var(--color-accent-rgb), 0.3); padding: 4px 10px; border-radius: 20px;">
+              Fresh Drop &bull; Lot #42
+            </span>
+          </div>
+          <h3 class="font-display" style="font-size: 1.8rem; margin-bottom: 0.8rem;">Guji Highlands Natural Process</h3>
+          <p style="color: var(--color-text-muted); font-size: 1rem; margin-bottom: 1.8rem;">
+            Handpicked at 2,100 MASL in Oromia, Ethiopia. Slow-dried in whole cherry on raised African beds for 21 days. Delivers unmistakable jasmine blossom, candied peach, and a creamy bergamot finish.
+          </p>
+          <div style="display: flex; gap: 1rem; flex-wrap: wrap; border-top: 1px solid var(--color-border); padding-top: 1.2rem;">
+            <div>
+              <div style="font-size: 0.75rem; color: var(--color-text-muted); text-transform: uppercase;">Aroma Notes</div>
+              <div style="font-weight: 600; font-size: 0.95rem;">Wild Strawberry &bull; Meyer Lemon</div>
+            </div>
+            <div style="margin-left: auto; text-align: right;">
+              <div style="font-size: 0.75rem; color: var(--color-text-muted); text-transform: uppercase;">Roast Profile</div>
+              <div style="font-weight: 600; font-size: 0.95rem; color: var(--color-accent);">Light-Nordic Kinetic</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: East 6th Live Hours & Counter (Col-Span 5) -->
+        <div class="bento-card col-span-5" data-tilt style="display: flex; flex-direction: column; justify-content: space-between;">
+          <div class="spotlight-overlay"></div>
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+              <div style="background: rgba(255,255,255,0.06); width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                <i data-lucide="clock" style="color: var(--color-accent); width: 22px; height: 22px;"></i>
+              </div>
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span class="pulse-dot"></span>
+                <span style="font-size: 0.85rem; font-weight: 600; color: #10B981;">Open Today</span>
+              </div>
+            </div>
+            <h3 class="font-display" style="font-size: 1.5rem; margin-bottom: 0.5rem;">07:00 &ndash; 21:00 Daily</h3>
+            <p style="color: var(--color-text-muted); font-size: 0.92rem; margin-bottom: 1.2rem;">
+              East 6th Street, Austin, TX. Pet-friendly shaded courtyard with high-speed fiber wifi &amp; live DJ sets every Thursday dusk.
+            </p>
+          </div>
+
+          <div style="background: rgba(0,0,0,0.3); border-radius: 16px; padding: 1.2rem; border: 1px solid var(--color-border);">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <div style="font-size: 0.75rem; color: var(--color-text-muted);">CURRENT BAR RHYTHM</div>
+                <div style="font-weight: 700; font-size: 1.1rem; color: var(--color-text);" id="bar-wait">Chilled &bull; ~3m wait</div>
+              </div>
+              <a href="tel:+15125550194" style="color: var(--color-primary); font-size: 0.88rem; font-weight: 600; text-decoration: none; display: flex; align-items: center; gap: 4px;">
+                Call Bar <i data-lucide="phone-call" style="width: 14px; height: 14px;"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3: Dial-In Espresso Specs (Col-Span 4) -->
+        <div class="bento-card col-span-4" data-tilt>
+          <div class="spotlight-overlay"></div>
+          <div style="background: rgba(var(--color-primary-rgb), 0.1); width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 1.5rem;">
+            <i data-lucide="gauge" style="color: var(--color-primary); width: 22px; height: 22px;"></i>
+          </div>
+          <h3 class="font-display" style="font-size: 1.35rem; margin-bottom: 0.5rem;">The Red River Spec</h3>
+          <p style="color: var(--color-text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">
+            Our signature espresso parameter tuned daily to Austin's morning humidity and East 6th ambient temps.
+          </p>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div style="background: rgba(255,255,255,0.02); padding: 0.75rem; border-radius: 10px; border: 1px solid var(--color-border);">
+              <span style="font-size: 0.7rem; color: var(--color-text-muted); display: block;">DOSE</span>
+              <span style="font-weight: 700; font-size: 1.1rem; font-family: 'Space Grotesk';">19.5g</span>
+            </div>
+            <div style="background: rgba(255,255,255,0.02); padding: 0.75rem; border-radius: 10px; border: 1px solid var(--color-border);">
+              <span style="font-size: 0.7rem; color: var(--color-text-muted); display: block;">EXTRACTION</span>
+              <span style="font-weight: 700; font-size: 1.1rem; font-family: 'Space Grotesk';">42.0g @ 28s</span>
+            </div>
+            <div style="background: rgba(255,255,255,0.02); padding: 0.75rem; border-radius: 10px; border: 1px solid var(--color-border);">
+              <span style="font-size: 0.7rem; color: var(--color-text-muted); display: block;">TEMP</span>
+              <span style="font-weight: 700; font-size: 1.1rem; font-family: 'Space Grotesk';">201.5&deg;F</span>
+            </div>
+            <div style="background: rgba(255,255,255,0.02); padding: 0.75rem; border-radius: 10px; border: 1px solid var(--color-border);">
+              <span style="font-size: 0.7rem; color: var(--color-text-muted); display: block;">PRESSURE</span>
+              <span style="font-weight: 700; font-size: 1.1rem; font-family: 'Space Grotesk';">8.4 BAR</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 4: Interactive Roast Explorer (Col-Span 8) -->
+        <div class="bento-card col-span-8" id="roasts">
+          <div class="spotlight-overlay"></div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 0.8rem;">
+            <div>
+              <span style="font-size: 0.75rem; color: var(--color-primary); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;">Roastery Selection</span>
+              <h3 class="font-display" style="font-size: 1.45rem;">Single Origins On Tap Today</h3>
+            </div>
+            <!-- Switcher Tabs -->
+            <div style="display: flex; gap: 8px;" id="roast-tabs">
+              <button class="pill-tab active" onclick="switchRoast('ethiopia')">Ethiopia</button>
+              <button class="pill-tab" onclick="switchRoast('colombia')">Colombia</button>
+              <button class="pill-tab" onclick="switchRoast('sumatra')">Sumatra</button>
+            </div>
+          </div>
+
+          <!-- Dynamic Display Box -->
+          <div id="roast-detail" style="background: rgba(0,0,0,0.4); border-radius: 18px; padding: 1.5rem; border: 1px solid var(--color-border); min-height: 180px; display: flex; flex-direction: column; justify-content: space-between;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+              <div>
+                <h4 id="roast-title" class="font-display" style="font-size: 1.3rem; margin-bottom: 4px;">Guji Natural Uraga</h4>
+                <p id="roast-process" style="font-size: 0.85rem; color: var(--color-accent); font-weight: 600;">Natural Process &bull; Elevation 2,250m</p>
+              </div>
+              <div id="roast-price" style="font-size: 1.4rem; font-weight: 700; color: var(--color-text); font-family: 'Space Grotesk';">$21 <span style="font-size: 0.8rem; font-weight: 400; color: var(--color-text-muted);">/ 12oz</span></div>
+            </div>
+            <p id="roast-desc" style="color: var(--color-text-muted); font-size: 0.95rem; margin: 1rem 0;">
+              Explosive notes of blueberry compote, lavender florals, and sparkling blood orange acidity with a lingering cane sugar sweetness.
+            </p>
+            <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 0.8rem;">
+              <span id="roast-notes-tags" style="font-size: 0.85rem; color: var(--color-text); font-weight: 500;">Tasting: Blueberry &bull; Jasmine &bull; Blood Orange</span>
+              <a href="mailto:redrivercoffee.atx@gmail.com?subject=Hold%20a%20Bag" style="font-size: 0.85rem; color: var(--color-primary); text-decoration: none; font-weight: 600;">Reserve bag &rarr;</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE BEAN ESTIMATOR SECTION -->
+    <section id="estimator" style="padding: 4rem 1.5rem; background: linear-gradient(180deg, transparent, rgba(200,90,50,0.04) 50%, transparent);">
+      <div style="max-width: 900px; margin: 0 auto;">
+        <div class="bento-card" style="padding: 2.8rem; border: 1px solid rgba(var(--color-primary-rgb), 0.25);">
+          <div class="spotlight-overlay"></div>
+          <div style="text-align: center; max-width: 600px; margin: 0 auto 2.5rem;">
+            <span class="badge" style="margin-bottom: 0.8rem;">East 6th Roastery Calculator</span>
+            <h2 class="font-display" style="font-size: 2.2rem; margin-bottom: 0.5rem;">Calculate Your Monthly Brew Ration</h2>
+            <p style="color: var(--color-text-muted); font-size: 0.95rem;">
+              Whether you brew for solo flow state or supply an East Austin creative studio, compute your exact whole-bean needs.
+            </p>
+          </div>
+
+          <!-- Interactive Controls -->
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+            <div>
+              <label style="display: flex; justify-content: space-between; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.8rem;">
+                <span>Daily Cups Brewed</span>
+                <span id="cup-count-display" style="color: var(--color-primary); font-family: 'Space Grotesk'; font-size: 1.1rem;">3 cups/day</span>
+              </label>
+              <input type="range" id="cup-slider" min="1" max="12" value="3" oninput="updateCalculator()">
+              <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--color-text-muted); margin-top: 6px;">
+                <span>1 solo</span>
+                <span>6 office</span>
+                <span>12 studio</span>
+              </div>
+            </div>
+
+            <div>
+              <label style="display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.8rem;">
+                Preferred Brewing Vessel
+              </label>
+              <select id="brew-method" onchange="updateCalculator()" style="width: 100%; background: var(--color-surface-elevated); color: var(--color-text); border: 1px solid var(--color-border); border-radius: 12px; padding: 0.75rem 1rem; font-family: inherit; font-size: 0.95rem; cursor: pointer;">
+                <option value="pourover">V60 / Chemex / Kalita Wave (18g)</option>
+                <option value="espresso">Double Shot Espresso (20g)</option>
+                <option value="aeropress">AeroPress / French Press (16g)</option>
+                <option value="coldbrew">Cold Brew Batching (30g)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Dynamic Calculation Outcome Box -->
+          <div style="background: rgba(0,0,0,0.5); border-radius: 20px; padding: 1.8rem; border: 1px solid var(--color-border); display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; text-align: center;">
+            <div>
+              <div style="font-size: 0.78rem; text-transform: uppercase; color: var(--color-text-muted); margin-bottom: 4px;">Monthly Beans</div>
+              <div id="calc-weight" style="font-family: 'Space Grotesk'; font-size: 1.8rem; font-weight: 700; color: var(--color-primary);">1.62 kg</div>
+              <div style="font-size: 0.75rem; color: var(--color-text-muted);">Fresh whole bean</div>
+            </div>
+            <div>
+              <div style="font-size: 0.78rem; text-transform: uppercase; color: var(--color-text-muted); margin-bottom: 4px;">Suggested Bags</div>
+              <div id="calc-bags" style="font-family: 'Space Grotesk'; font-size: 1.8rem; font-weight: 700; color: var(--color-accent);">5 bags</div>
+              <div style="font-size: 0.75rem; color: var(--color-text-muted);">12 oz roasted bags</div>
+            </div>
+            <div>
+              <div style="font-size: 0.78rem; text-transform: uppercase; color: var(--color-text-muted); margin-bottom: 4px;">Delivered / Sub Cost</div>
+              <div id="calc-cost" style="font-family: 'Space Grotesk'; font-size: 1.8rem; font-weight: 700; color: #FFF;">$90</div>
+              <div style="font-size: 0.75rem; color: #10B981;">Free East Austin Delivery</div>
+            </div>
+          </div>
+
+          <div style="margin-top: 1.8rem; text-align: center;">
+            <a id="reserve-sub-btn" href="mailto:redrivercoffee.atx@gmail.com?subject=Custom%20Roast%20Subscription" class="btn-brand" style="padding: 0.9rem 2.2rem;">
+              <i data-lucide="send" style="width: 18px; height: 18px;"></i>
+              <span>Lock In This Monthly Ration</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOCATION & VISIT BENTO -->
+    <section id="location" style="padding: 4rem 1.5rem 6rem; max-width: 1280px; margin: 0 auto;">
+      <div class="bento-card" style="background: linear-gradient(135deg, var(--color-surface) 0%, rgba(36,29,26,0.85) 100%);">
+        <div class="spotlight-overlay"></div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center;">
+          <div>
+            <span class="badge" style="margin-bottom: 1rem;">Visit The Bar</span>
+            <h2 class="font-display" style="font-size: 2.5rem; line-height: 1.1; margin-bottom: 1rem;">East 6th St, Austin, TX</h2>
+            <p style="color: var(--color-text-muted); font-size: 1.05rem; margin-bottom: 1.8rem;">
+              Tucked in the creative heartbeat of East Austin. Stop in for your morning flat white, work from the patio with high-speed mesh Wi-Fi, or taste rare pour-overs pulled by our head roaster.
+            </p>
+            <div style="display: flex; flex-direction: column; gap: 1rem; margin-bottom: 2rem;">
+              <div style="display: flex; align-items: center; gap: 12px; color: var(--color-text);">
+                <i data-lucide="map-pin" style="color: var(--color-primary); width: 20px; height: 20px;"></i>
+                <span>East 6th St, Austin, Texas, USA</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 12px; color: var(--color-text);">
+                <i data-lucide="phone" style="color: var(--color-primary); width: 20px; height: 20px;"></i>
+                <a href="tel:+15125550194" style="color: inherit; text-decoration: none;">+1 (512) 555-0194</a>
+              </div>
+              <div style="display: flex; align-items: center; gap: 12px; color: var(--color-text);">
+                <i data-lucide="mail" style="color: var(--color-primary); width: 20px; height: 20px;"></i>
+                <a href="mailto:redrivercoffee.atx@gmail.com" style="color: inherit; text-decoration: none;">redrivercoffee.atx@gmail.com</a>
+              </div>
+              <div style="display: flex; align-items: center; gap: 12px; color: var(--color-text);">
+                <i data-lucide="sun" style="color: var(--color-accent); width: 20px; height: 20px;"></i>
+                <span>Monday – Sunday : 07:00 – 21:00</span>
+              </div>
+            </div>
+            <a href="tel:+15125550194" class="btn-brand">
+              <i data-lucide="phone-outgoing" style="width: 18px; height: 18px;"></i>
+              <span>Call East 6th Bar Directly</span>
+            </a>
+          </div>
+
+          <!-- Visual Mock of Cafe Spirit -->
+          <div style="background: rgba(0,0,0,0.4); border: 1px solid var(--color-border); border-radius: 20px; padding: 2rem; position: relative; overflow: hidden;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+              <div style="font-size: 0.8rem; font-weight: 700; letter-spacing: 0.1em; color: var(--color-primary);">DAILY VIBES ATX</div>
+              <div style="font-size: 0.8rem; color: var(--color-text-muted);">East Austin</div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 1rem;">
+              <div style="display: flex; justify-content: space-between; padding: 0.75rem; background: rgba(255,255,255,0.03); border-radius: 12px;">
+                <span>Oat Vanilla Bourbon Latte</span>
+                <span style="font-weight: 700; color: var(--color-accent);">$6.75</span>
+              </div>
+              <div style="display: flex; justify-content: space-between; padding: 0.75rem; background: rgba(255,255,255,0.03); border-radius: 12px;">
+                <span>Cold Brew Nitro Float</span>
+                <span style="font-weight: 700; color: var(--color-accent);">$7.00</span>
+              </div>
+              <div style="display: flex; justify-content: space-between; padding: 0.75rem; background: rgba(255,255,255,0.03); border-radius: 12px;">
+                <span>Single-Origin Chemex Pour (300ml)</span>
+                <span style="font-weight: 700; color: var(--color-accent);">$7.50</span>
+              </div>
+              <div style="display: flex; justify-content: space-between; padding: 0.75rem; background: rgba(255,255,255,0.03); border-radius: 12px;">
+                <span>Sourdough Kolache &amp; Espresso Combo</span>
+                <span style="font-weight: 700; color: var(--color-accent);">$9.50</span>
+              </div>
+            </div>
+            <div style="margin-top: 1.5rem; text-align: center; color: var(--color-text-muted); font-size: 0.85rem;">
+              &bull; Rotating local Austin roaster guest taps weekly &bull;
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer style="border-top: 1px solid var(--color-border); padding: 3rem 1.5rem; background: #0B0908; color: var(--color-text-muted); font-size: 0.85rem;">
+    <div style="max-width: 1280px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem;">
+      <div>
+        <div class="font-display" style="font-weight: 700; color: var(--color-text); font-size: 1.1rem;">Red River Craft Coffee</div>
+        <p>East 6th St &bull; Austin, Texas &bull; Open daily 07:00 &ndash; 21:00</p>
+      </div>
+      <div style="display: flex; gap: 1.5rem;">
+        <a href="tel:+15125550194" style="color: var(--color-text-muted); text-decoration: none;">+1 512-555-0194</a>
+        <a href="mailto:redrivercoffee.atx@gmail.com" style="color: var(--color-text-muted); text-decoration: none;">redrivercoffee.atx@gmail.com</a>
+      </div>
+      <div style="opacity: 0.6;">
+        &copy; 2025 Red River Craft Coffee. Handcrafted in Austin, TX.
+      </div>
+    </div>
+  </footer>
+
+  <!-- SCRIPT LOGIC -->
+  <script>
+    // Initialize Lucide icons
+    if (window.lucide) { lucide.createIcons(); }
+
+    // Scroll Progress Ribbon
+    window.addEventListener('scroll', () => {
+      const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+      const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      const scrolled = (winScroll / height) * 100;
+      const bar = document.getElementById('scroll-progress');
+      if (bar) bar.style.width = scrolled + '%';
+    });
+
+    // Kinetic Spotlight Cursor tracking on Bento Cards
+    document.querySelectorAll('.bento-card').forEach(card => {
+      card.addEventListener('mousemove', e => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        card.style.setProperty('--mouse-x', `${x}px`);
+        card.style.setProperty('--mouse-y', `${y}px`);
+      });
+    });
+
+    // Dynamic Palette Switcher
+    function setPalette(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+    }
+
+    // Roast Explorer Data & Switching
+    const roastCatalog = {
+      ethiopia: {
+        name: 'Guji Natural Uraga',
+        process: 'Natural Process &bull; Elevation 2,250m',
+        price: '$21',
+        desc: 'Explosive notes of blueberry compote, lavender florals, and sparkling blood orange acidity with a lingering cane sugar sweetness.',
+        notes: 'Tasting: Blueberry &bull; Jasmine &bull; Blood Orange'
+      },
+      colombia: {
+        name: 'Huila Pink Bourbon Micro-lot',
+        process: 'Washed Extended Fermentation &bull; Elevation 1,900m',
+        price: '$23',
+        desc: 'Silky mouthfeel with vibrant pink grapefruit, guava jelly, and wild honeysuckle nectar. Roasted for delicate pour-over clarity.',
+        notes: 'Tasting: Guava &bull; Pink Grapefruit &bull; Honeycomb'
+      },
+      sumatra: {
+        name: 'Kerinci Valley Wet-Hulled',
+        process: 'Giling Basah Single Farmer &bull; Elevation 1,600m',
+        price: '$20',
+        desc: 'Hefty, velvety mouthfeel packed with dark baker\'s chocolate, cedar spice, pipe tobacco, and an intoxicating sweet molasses finish.',
+        notes: 'Tasting: Dark Cacao &bull; Cedar &bull; Black Fig'
+      }
+    };
+
+    function switchRoast(originKey) {
+      const item = roastCatalog[originKey];
+      if (!item) return;
+      
+      document.querySelectorAll('#roast-tabs .pill-tab').forEach(b => b.classList.remove('active'));
+      event.target.classList.add('active');
+
+      const titleEl = document.getElementById('roast-title');
+      const procEl = document.getElementById('roast-process');
+      const priceEl = document.getElementById('roast-price');
+      const descEl = document.getElementById('roast-desc');
+      const notesEl = document.getElementById('roast-notes-tags');
+
+      titleEl.innerText = item.name;
+      procEl.innerHTML = item.process;
+      priceEl.innerHTML = item.price + ' <span style="font-size: 0.8rem; font-weight: 400; color: var(--color-text-muted);">/ 12oz</span>';
+      descEl.innerText = item.desc;
+      notesEl.innerHTML = item.notes;
+    }
+
+    // Interactive Bean Ration Estimator
+    function updateCalculator() {
+      const cups = parseInt(document.getElementById('cup-slider').value, 10);
+      const method = document.getElementById('brew-method').value;
+      document.getElementById('cup-count-display').innerText = cups + (cups === 1 ? ' cup/day' : ' cups/day');
+
+      let doseGrams = 18;
+      if (method === 'espresso') doseGrams = 20;
+      if (method === 'aeropress') doseGrams = 16;
+      if (method === 'coldbrew') doseGrams = 30;
+
+      const monthlyGrams = cups * doseGrams * 30;
+      const monthlyKg = (monthlyGrams / 1000).toFixed(2);
+      const bagsNeeded = Math.ceil(monthlyGrams / 340); // 12oz ~ 340g
+      const estimatedCost = bagsNeeded * 18;
+
+      document.getElementById('calc-weight').innerText = monthlyKg + ' kg';
+      document.getElementById('calc-bags').innerText = bagsNeeded + (bagsNeeded === 1 ? ' bag' : ' bags');
+      document.getElementById('calc-cost').innerText = '$' + estimatedCost;
+      
+      const btn = document.getElementById('reserve-sub-btn');
+      btn.href = `mailto:redrivercoffee.atx@gmail.com?subject=East%206th%20Subscription%20Order%20(${bagsNeeded}%20Bags)&body=Hi%20Red%20River%20Team!%20I'd%20like%20to%20set%20up%20a%20monthly%20roast%20subscription%20for%20${bagsNeeded}%20bags%20(${monthlyKg}kg)%20via%20${method}.`;
+    }
+
+    // Run GSAP Stagger Entrance if GSAP is available
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.gsap) {
+        gsap.from('.bento-card', {
+          y: 30,
+          opacity: 0,
+          duration: 0.8,
+          stagger: 0.12,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: '#cafe-bento',
+            start: 'top 80%'
+          }
+        });
+      }
+    });
+  </script>
+</body>
+</html>
