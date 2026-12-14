@@ -1,0 +1,43 @@
+{
+  "brand_name": "Red River Craft Coffee",
+  "repo_name": "red-river-craft-coffee-demo",
+  "demo_url": "https://abdelrahmanghareebbusiness-creator.github.io/red-river-craft-coffee-demo/",
+  "dossier": {
+    "lead": {
+      "name": "Red River Craft Coffee",
+      "region": "Austin, Texas, USA",
+      "category": "cafe",
+      "address": "East 6th St, Austin, Texas, USA",
+      "phone": "+15125550194",
+      "email": "redrivercoffee.atx@gmail.com",
+      "opening_hours": "07:00-21:00",
+      "instagram": "",
+      "facebook": "",
+      "youtube": "",
+      "notes": "No website, direct phone and Gmail available"
+    },
+    "creative_concept": {
+      "name": "Kinetic Bento Gallery",
+      "direction": "Asymmetric bento grid with smooth spring hover lift, subtle glass blur, and dynamic spotlight cards.",
+      "motion": "Staggered entrance + smooth magnetic/tilt card hover + scroll progress ribbon."
+    },
+    "social_snapshots": [],
+    "ig_candidates": [],
+    "ig_extra_info": {}
+  },
+  "creative_concept": {
+    "name": "Kinetic Bento Gallery",
+    "direction": "Asymmetric bento grid with smooth spring hover lift, subtle glass blur, and dynamic spotlight cards.",
+    "motion": "Staggered entrance + smooth magnetic/tilt card hover + scroll progress ribbon."
+  },
+  "brand_vibe": "East Austin indie warmth meets modernist micro-roastery craft, featuring burnt copper hues, sun-washed slate, and kinetic spring-physics interaction.",
+  "color_palette": {
+    "primary": "#C85A32",
+    "secondary": "#2B211E",
+    "accent": "#E69C24",
+    "bg": "#0F0C0B",
+    "text": "#F5EFEB"
+  },
+  "svg_logo": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none'><path d='M22 68C18 52 30 32 48 24C66 16 78 28 78 44C78 62 62 76 42 76C32 76 25 72 22 68Z' stroke='#C85A32' stroke-width='3.5' stroke-linecap='round'/><path d='M30 62C38 65 52 64 60 56C68 48 66 38 58 34' stroke='#E69C24' stroke-width='2.5' stroke-linecap='round' stroke-dasharray='1 4'/><path d='M44 14C44 20 40 24 38 28' stroke='#F5EFEB' stroke-width='2' stroke-linecap='round'/><circle cx='48' cy='48' r='4' fill='#C85A32'/></svg>",
+  "revisions": []
+}
